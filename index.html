@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="TestTrack QA - A lightweight test case management system for software quality assurance teams." />
+  <title>TestTrack QA | Test Case Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🧪</div>
+      <div>
+        <div class="logo-title">TestTrack</div>
+        <div class="logo-sub">QA Manager</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-btn active" id="nav-dashboard" onclick="showPage('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-btn" id="nav-testcases" onclick="showPage('testcases')">
+        <span class="nav-icon">📋</span> Test Cases
+      </button>
+      <button class="nav-btn" id="nav-bugs" onclick="showPage('bugs')">
+        <span class="nav-icon">🐛</span> Bug Reports
+      </button>
+      <button class="nav-btn" id="nav-runs" onclick="showPage('runs')">
+        <span class="nav-icon">▶️</span> Test Runs
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar">TK</div>
+        <div>
+          <div class="user-name">Tanuj</div>
+          <div class="user-role">QA Engineer</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-heading" id="page-heading">Dashboard</h1>
+        <div class="breadcrumb" id="breadcrumb">Overview → Summary</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="global-search" placeholder="Search test cases, bugs..." oninput="handleSearch(this.value)" />
+        </div>
+        <button class="btn-primary" id="primary-action-btn" onclick="handlePrimaryAction()">+ Add Test Case</button>
+      </div>
+    </header>
+
+    <!-- ===================== DASHBOARD PAGE ===================== -->
+    <section class="page active" id="page-dashboard">
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-passed">0</div>
+            <div class="stat-label">Tests Passed</div>
+          </div>
+          <div class="stat-trend">▲ Good</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon">❌</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-failed">0</div>
+            <div class="stat-label">Tests Failed</div>
+          </div>
+          <div class="stat-trend">Needs Fix</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-pending">0</div>
+            <div class="stat-label">Pending</div>
+          </div>
+          <div class="stat-trend">In Queue</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon">🐛</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-bugs">0</div>
+            <div class="stat-label">Open Bugs</div>
+          </div>
+          <div class="stat-trend">Active</div>
+        </div>
+      </div>
+
+      <!-- Progress + Recent -->
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Test Progress</h2>
+            <span class="badge badge-blue" id="total-badge">0 Total</span>
+          </div>
+          <div class="progress-section">
+            <div class="progress-bar-container">
+              <div class="progress-label"><span>✅ Passed</span><span id="pct-passed">0%</span></div>
+              <div class="progress-track"><div class="progress-fill green" id="bar-passed"></div></div>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-label"><span>❌ Failed</span><span id="pct-failed">0%</span></div>
+              <div class="progress-track"><div class="progress-fill red" id="bar-failed"></div></div>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-label"><span>⏳ Pending</span><span id="pct-pending">0%</span></div>
+              <div class="progress-track"><div class="progress-fill yellow" id="bar-pending"></div></div>
+            </div>
+          </div>
+          <div class="donut-wrap">
+            <canvas id="donut-chart" width="160" height="160"></canvas>
+            <div class="donut-center" id="donut-center-text">0%<br><small>pass rate</small></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Activity</h2>
+          </div>
+          <div class="activity-list" id="activity-list">
+            <div class="empty-state">No activity yet. Add test cases to begin!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Test Cases Table -->
+      <div class="card mt-20">
+        <div class="card-header">
+          <h2 class="card-title">Recent Test Cases</h2>
+          <button class="btn-ghost" onclick="showPage('testcases')">View All →</button>
+        </div>
+        <div id="recent-table-wrap">
+          <div class="empty-state">No test cases yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TEST CASES PAGE ===================== -->
+    <section class="page" id="page-testcases">
+      <div class="filters-bar">
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterTestCases('all', this)">All</button>
+          <button class="filter-tab" onclick="filterTestCases('passed', this)">Passed</button>
+          <button class="filter-tab" onclick="filterTestCases('failed', this)">Failed</button>
+          <button class="filter-tab" onclick="filterTestCases('pending', this)">Pending</button>
+        </div>
+        <select class="filter-select" id="priority-filter" onchange="applyFilters()">
+          <option value="all">All Priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <table class="tc-table" id="tc-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Test Case Title</th>
+              <th>Module</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tc-tbody">
+            <tr><td colspan="6"><div class="empty-state">No test cases. Click "+ Add Test Case" to start.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== BUG REPORTS PAGE ===================== -->
+    <section class="page" id="page-bugs">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Bug Reports</h2>
+          <button class="btn-primary" onclick="openBugModal()">🐛 Report Bug</button>
+        </div>
+        <table class="tc-table" id="bug-table">
+          <thead>
+            <tr>
+              <th>Bug ID</th>
+              <th>Title</th>
+              <th>Severity</th>
+              <th>Module</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bug-tbody">
+            <tr><td colspan="6"><div class="empty-state">No bugs reported. Great quality!</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== TEST RUNS PAGE ===================== -->
+    <section class="page" id="page-runs">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Test Execution Runs</h2>
+          <button class="btn-primary" onclick="createTestRun()">▶ New Test Run</button>
+        </div>
+        <div id="runs-container">
+          <div class="empty-state">No test runs yet. Create one to begin execution!</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== TEST CASE MODAL ===================== -->
+  <div class="modal-overlay" id="tc-modal-overlay" onclick="closeModalOnOverlay(event, 'tc-modal-overlay')">
+    <div class="modal" id="tc-modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Add Test Case</h2>
+        <button class="modal-close" onclick="closeModal('tc-modal-overlay')">✕</button>
+      </div>
+      <form id="tc-form" onsubmit="saveTestCase(event)">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Test Case Title *</label>
+            <input type="text" id="tc-title" placeholder="e.g., Verify login with valid credentials" required />
+          </div>
+          <div class="form-group">
+            <label>Module / Feature</label>
+            <input type="text" id="tc-module" placeholder="e.g., Login, Dashboard" />
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="tc-priority">
+              <option value="high">🔴 High</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="low">🟢 Low</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label>Test Steps</label>
+            <textarea id="tc-steps" rows="3" placeholder="1. Open browser&#10;2. Go to login page&#10;3. Enter credentials"></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label>Expected Result</label>
+            <textarea id="tc-expected" rows="2" placeholder="User should be logged in successfully"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="tc-status">
+              <option value="pending">⏳ Pending</option>
+              <option value="passed">✅ Passed</option>
+              <option value="failed">❌ Failed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tester Name</label>
+            <input type="text" id="tc-tester" placeholder="Your name" />
+          </div>
+        </div>
+        <input type="hidden" id="tc-edit-id" value="" />
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" onclick="closeModal('tc-modal-overlay')">Cancel</button>
+          <button type="submit" class="btn-primary">Save Test Case</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== BUG MODAL ===================== -->
+  <div class="modal-overlay" id="bug-modal-overlay" onclick="closeModalOnOverlay(event, 'bug-modal-overlay')">
+    <div class="modal" id="bug-modal">
+      <div class="modal-header">
+        <h2 id="bug-modal-title">Report a Bug</h2>
+        <button class="modal-close" onclick="closeModal('bug-modal-overlay')">✕</button>
+      </div>
+      <form id="bug-form" onsubmit="saveBug(event)">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Bug Title *</label>
+            <input type="text" id="bug-title" placeholder="e.g., Login button not responsive on mobile" required />
+          </div>
+          <div class="form-group">
+            <label>Module</label>
+            <input type="text" id="bug-module" placeholder="e.g., Authentication" />
+          </div>
+          <div class="form-group">
+            <label>Severity</label>
+            <select id="bug-severity">
+              <option value="critical">🔴 Critical</option>
+              <option value="major">🟠 Major</option>
+              <option value="minor" selected>🟡 Minor</option>
+              <option value="trivial">🟢 Trivial</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label>Steps to Reproduce</label>
+            <textarea id="bug-steps" rows="3" placeholder="1. Open app&#10;2. Click Login&#10;3. Observe bug"></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label>Expected vs Actual</label>
+            <textarea id="bug-expected" rows="2" placeholder="Expected: Button submits form. Actual: Nothing happens."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="bug-status">
+              <option value="open">🔓 Open</option>
+              <option value="in-progress">🔄 In Progress</option>
+              <option value="resolved">✅ Resolved</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Reported By</label>
+            <input type="text" id="bug-reporter" placeholder="Your name" />
+          </div>
+        </div>
+        <input type="hidden" id="bug-edit-id" value="" />
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" onclick="closeModal('bug-modal-overlay')">Cancel</button>
+          <button type="submit" class="btn-primary">Report Bug</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
